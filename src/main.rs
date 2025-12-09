@@ -11,7 +11,7 @@ fn main() {
         R14
         L82
         "#;
-    let instructions =  include_str!("..\\Day1Input.txt");
+    let instructions =  include_str!("..\\input\\Day1.txt");
     let parsed_instructions: Vec<_> = instructions
         .lines()
         .map(str::trim)
