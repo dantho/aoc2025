@@ -4,7 +4,7 @@ pub fn run() {
     let _example = "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124";
     #[allow(unused_variables)]
     let input = include_str!("..\\input\\day2.txt");
-    let input = _example;
+    // let input = _example;
     let parsed_instructions: Vec<(u64, u64)> = input
         .lines()
         .take(1)
@@ -19,38 +19,45 @@ pub fn run() {
             )
         })
         .collect::<Vec<_>>();
+
+    // Display parsed instructions 
     println!(
         "Day 2 input contains {} ranges.  Here they are: \n{:?}",
-        parsed_instructions.len(),
-        parsed_instructions
-    );
+        parsed_instructions.len(), parsed_instructions);
 
+    // Part 1 - Count valid IDs in each range
+    let mut part1_total_invalid_ids = 0u64;
+    let mut part1_sum_of_invalid = 0u64;
+    for (start, end) in &parsed_instructions {
+        let mut range_invalid_ids = 0u64;
+        let mut invalid_ids = Vec::new();
+        for id in *start..=*end {
+            if is_invalid_id(id) {
+                range_invalid_ids += 1;
+                part1_sum_of_invalid += id;
+                invalid_ids.push(id);
+            }
+        }
+        // println!("  Range {}-{} contains {} invalid IDs: {:?}", start, end, range_invalid_ids, invalid_ids);
+        part1_total_invalid_ids += range_invalid_ids;
+    }
+    println!("Part 1: Total invalid IDs across all ranges = {}", part1_total_invalid_ids);
+    println!("Part 1: Sum of all invalid IDs across all ranges = {}", part1_sum_of_invalid);
+    assert!(part1_sum_of_invalid == 54641809925);
     
-
+    // ***********************************
+    // Unit Tests (will assert on failure)
+    // ***********************************
     test_is_valid_id();
     test_factor();
 }
-
-fn is_valid_id(id: u64) -> bool {
+// invalid IDs are any ID which is made only of some sequence of digits repeated twice.
+fn is_invalid_id(id: u64) -> bool {
     let id_str = id.to_string();
-    for n_chars in (1..=id_str.len() / 2).rev() {
-        let mut is_valid = false; // Assume invalid until proven otherwise (any mismatch makes it valid)
-        if id_str.len() % n_chars != 0 {
-            // Uneven lengths are always valid
-            is_valid = true;
-        } else {
-            for n_repeat in 1..=(id_str.len() / n_chars) - 1 {
-                if id_str[..n_chars] != id_str[n_chars * n_repeat..n_chars * (n_repeat + 1)] {
-                    is_valid = true; // Any mismatch means this ID is valid for this n_chars size
-                    break;
-                }
-            }
-        }
-        if !is_valid {
-            return false;
-        } // This is the ONLY way we can exit with a false -- we got through ALL n_repeat without a mismatch
+    if id_str.len() % 2 != 0 {
+        return false; // odd length IDs are always valid
     }
-    return true;
+    id_str[..id_str.len() / 2] == id_str[id_str.len() / 2..]
 }
 
 fn factor(n: u64) -> Vec<u64> {
@@ -90,24 +97,24 @@ fn test_factor() {
 
 fn test_is_valid_id() {
     let test_cases: Vec<(u64, bool)> = vec![
-        (123456, true),
+        (123456, false),
         (121212, false),
-        (123123, false),
-        (123124, true),
-        (111222, true),
-        (111111, false),
-        (12341234, false),
-        (12341235, true),
+        (123123, true),
+        (123124, false),
+        (111222, false),
+        (111111, true),
+        (12341234, true),
+        (12341235, false),
         (123123123, false),
-        (123456123456, false),
-        (999999999999, false),
-        (999999999998, true),
+        (123456123456, true),
+        (999999999999, true),
+        (999999999998, false),
     ];
     for (id, expected) in test_cases {
-        let result = is_valid_id(id);
+        let result = is_invalid_id(id);
         assert_eq!(
             result, expected,
-            "is_valid_id({}) returned {}, expected {}",
+            "is_invalid_id({}) returned {}, expected {}",
             id, result, expected
         );
     }
