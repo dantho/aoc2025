@@ -1,5 +1,5 @@
-mod day6 ;
-use day6::run;
+mod day7;
+use day7::run;
 
 fn main() {
     run();
