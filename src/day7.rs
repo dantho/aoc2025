@@ -71,11 +71,38 @@ pub fn run() {
     .collect();
 
     println!("Final grid:");
-    for line in grid {
-        let line_str: String = line.into_iter().collect();
+    for line in &grid {
+        let line_str: String = line.iter().collect();
         println!("{}", line_str);
     }
-    
-    println!("There are {} Splitters.", splitter_pos.len());
-}
 
+    println!("Part 1: There are {} Splitters.", splitter_pos.len());
+
+    // Part 2:
+    // Aggregate Tachyon beam path-count from left to right, then top to bottom.
+    // Path counts from beams directly above,
+    // or from beams above splitters on left or right.
+
+    let mut path_counts: Vec<Vec<u64>> = vec![vec![0; grid[0].len()]; grid.len()];
+    path_counts[starting_pos.1][starting_pos.0] = 1;
+    for y in starting_pos.1+1..grid.len()-1 {
+        for x in 0..grid[0].len() {
+            if grid[y][x] == '.' || grid[y][x] == '^' {
+                continue;
+            } else if grid[y][x] == '|' {
+                path_counts[y][x] += path_counts[y-1][x];
+                if x>0 && grid[y][x-1] == '^' {
+                    path_counts[y][x] += path_counts[y-1][x-1];
+                }
+                if x+1 < grid[0].len() && grid[y][x+1] == '^' {
+                    path_counts[y][x] += path_counts[y-1][x+1];
+                }
+            } else {
+                panic!("Unexpected character at ({}, {}): {}", x, y+1, grid[y+1][x]);
+            }
+        }
+    }
+    let total_paths_to_bottom: u64 = path_counts[grid.len()-2].iter().sum();
+    println!("Part 2: There are {} total paths to the bottom.", total_paths_to_bottom);
+
+}
